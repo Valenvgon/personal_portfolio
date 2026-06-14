@@ -592,10 +592,11 @@ const translateStaticText = (langContent) => {
   });
 };
 
+const themeMediaQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
+const getSystemTheme = () => (themeMediaQuery?.matches ? "dark" : "light");
+
 let currentLanguage = storage.get("portfolio-language") || "en";
-let currentTheme =
-  storage.get("portfolio-theme") ||
-  (window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light");
+let currentTheme = storage.get("portfolio-theme") || getSystemTheme();
 
 const updateThemeButton = () => {
   const button = document.querySelector(".theme-toggle");
@@ -610,14 +611,16 @@ const updateThemeButton = () => {
   label.textContent = isDark ? langContent.theme.light : langContent.theme.dark;
 };
 
-const setTheme = (theme) => {
+const setTheme = (theme, { persist = true } = {}) => {
   currentTheme = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = currentTheme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
     "content",
     currentTheme === "dark" ? "#071115" : "#eef2ed",
   );
-  storage.set("portfolio-theme", currentTheme);
+  if (persist) {
+    storage.set("portfolio-theme", currentTheme);
+  }
   updateThemeButton();
 };
 
@@ -648,5 +651,10 @@ document.querySelector(".theme-toggle")?.addEventListener("click", () => {
   setTheme(currentTheme === "dark" ? "light" : "dark");
 });
 
-setTheme(currentTheme);
+themeMediaQuery?.addEventListener("change", (event) => {
+  if (storage.get("portfolio-theme")) return;
+  setTheme(event.matches ? "dark" : "light", { persist: false });
+});
+
+setTheme(currentTheme, { persist: false });
 setLanguage(currentLanguage);
