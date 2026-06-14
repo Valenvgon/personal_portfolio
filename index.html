@@ -7,7 +7,7 @@
       name="description"
       content="Portfolio of Valentin Vercher Gonzalez, Cloud Engineer and Cloud Architect focused on secure, traceable and automated cloud platforms."
     />
-    <meta name="theme-color" content="#0b1720" />
+    <meta name="theme-color" content="#eef2ed" />
     <meta property="og:title" content="Valentin Vercher Gonzalez | Cloud Engineer & Architect" />
     <meta
       property="og:description"
@@ -21,6 +21,16 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("portfolio-theme");
+      } catch {
+        savedTheme = null;
+      }
+      const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
+      document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -38,10 +48,16 @@
           <a href="#contact" data-i18n="nav.contact">Contact</a>
         </nav>
 
-        <div class="language-switcher" aria-label="Language selector">
-          <button class="lang-button is-active" type="button" data-lang="en">EN</button>
-          <button class="lang-button" type="button" data-lang="es">ES</button>
-          <button class="lang-button" type="button" data-lang="de">DE</button>
+        <div class="header-actions">
+          <div class="language-switcher" aria-label="Language selector">
+            <button class="lang-button is-active" type="button" data-lang="en">EN</button>
+            <button class="lang-button" type="button" data-lang="es">ES</button>
+            <button class="lang-button" type="button" data-lang="de">DE</button>
+          </div>
+          <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true"></span>
+            <span class="theme-toggle-text">Dark</span>
+          </button>
         </div>
       </header>
 

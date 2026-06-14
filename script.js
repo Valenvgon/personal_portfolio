@@ -24,8 +24,14 @@ const content = {
       studyAzure104: "Microsoft Azure AZ-104",
       studyAzure205: "Microsoft Azure AZ-205",
     },
+    theme: {
+      light: "Light",
+      dark: "Dark",
+      switchToLight: "Switch to light mode",
+      switchToDark: "Switch to dark mode",
+    },
     proof: {
-      cloud: "Datos, BigQuery, Dataform, Dataflow",
+      cloud: "Data, BigQuery, Dataform, Dataflow",
       azure: "API Management, Entra ID, AI hubs",
       devops: "Terraform, GitHub Actions, Docker",
     },
@@ -181,6 +187,12 @@ const content = {
       studyGerman: "Alemán",
       studyAzure104: "Microsoft Azure AZ-104",
       studyAzure205: "Microsoft Azure AZ-205",
+    },
+    theme: {
+      light: "Claro",
+      dark: "Oscuro",
+      switchToLight: "Cambiar a modo claro",
+      switchToDark: "Cambiar a modo oscuro",
     },
     proof: {
       cloud: "Datos, BigQuery, Dataform, Dataflow",
@@ -340,6 +352,12 @@ const content = {
       studyAzure104: "Microsoft Azure AZ-104",
       studyAzure205: "Microsoft Azure AZ-205",
     },
+    theme: {
+      light: "Hell",
+      dark: "Dunkel",
+      switchToLight: "Zum hellen Modus wechseln",
+      switchToDark: "Zum dunklen Modus wechseln",
+    },
     proof: {
       cloud: "Daten, BigQuery, Dataform, Dataflow",
       azure: "API Management, Entra ID, AI Hubs",
@@ -475,6 +493,23 @@ const content = {
   },
 };
 
+const storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Theme and language still work for the current session if persistence is blocked.
+    }
+  },
+};
+
 const renderPills = (items) => items.map((item) => `<li>${item}</li>`).join("");
 
 const renderSkills = (langContent) => {
@@ -557,7 +592,37 @@ const translateStaticText = (langContent) => {
   });
 };
 
+let currentLanguage = storage.get("portfolio-language") || "en";
+let currentTheme =
+  storage.get("portfolio-theme") ||
+  (window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light");
+
+const updateThemeButton = () => {
+  const button = document.querySelector(".theme-toggle");
+  const label = document.querySelector(".theme-toggle-text");
+  const langContent = content[currentLanguage] ?? content.en;
+  const isDark = currentTheme === "dark";
+
+  if (!button || !label) return;
+
+  button.setAttribute("aria-pressed", String(isDark));
+  button.setAttribute("aria-label", isDark ? langContent.theme.switchToLight : langContent.theme.switchToDark);
+  label.textContent = isDark ? langContent.theme.light : langContent.theme.dark;
+};
+
+const setTheme = (theme) => {
+  currentTheme = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = currentTheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    "content",
+    currentTheme === "dark" ? "#071115" : "#eef2ed",
+  );
+  storage.set("portfolio-theme", currentTheme);
+  updateThemeButton();
+};
+
 const setLanguage = (language) => {
+  currentLanguage = language;
   const langContent = content[language] ?? content.en;
   document.documentElement.lang = language;
   document.body.dataset.lang = language;
@@ -571,11 +636,17 @@ const setLanguage = (language) => {
     button.classList.toggle("is-active", button.dataset.lang === language);
   });
 
-  localStorage.setItem("portfolio-language", language);
+  storage.set("portfolio-language", language);
+  updateThemeButton();
 };
 
 document.querySelectorAll(".lang-button").forEach((button) => {
   button.addEventListener("click", () => setLanguage(button.dataset.lang));
 });
 
-setLanguage(localStorage.getItem("portfolio-language") || "en");
+document.querySelector(".theme-toggle")?.addEventListener("click", () => {
+  setTheme(currentTheme === "dark" ? "light" : "dark");
+});
+
+setTheme(currentTheme);
+setLanguage(currentLanguage);
